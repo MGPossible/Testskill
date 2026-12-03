@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modeltests · Membran-Labor</title>
+<style>
+  :root { --bg:#0c151c; --panel:#111f28; --contour:#2b4553; --text:#eaf3f6; --muted:#a4bac5; --ok:#67d4cb; --no:#f2857a; --gold:#efc16f; }
+  body { margin:0; padding:20px; background:var(--bg); color:var(--text); font:15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size:1.1rem; margin:0 0 6px; }
+  p.sub { color:var(--muted); margin:0 0 16px; font-size:.85rem; }
+  #summary { font-family:"Cascadia Mono", Consolas, monospace; padding:10px 12px; border:1px solid var(--contour); border-radius:8px; background:var(--panel); }
+  ol { list-style:none; padding:0; margin:16px 0 0; }
+  li { border:1px solid var(--contour); border-radius:8px; padding:8px 10px; margin:0 0 8px; background:var(--panel); }
+  li.pass { border-left:4px solid var(--ok); }
+  li.fail { border-left:4px solid var(--no); }
+  .name { font-weight:600; }
+  .detail { color:var(--muted); font-size:.82rem; font-family:"Cascadia Mono", Consolas, monospace; margin-top:4px; }
+  .tag { font-family:"Cascadia Mono", Consolas, monospace; font-size:.75rem; letter-spacing:.08em; }
+  .pass .tag { color:var(--ok); } .fail .tag { color:var(--no); }
+</style>
+</head>
+<body>
+<h1>Modeltests: Diffusion und Osmose</h1>
+<p class="sub">Dieselben Tests wie <code>node tests/run.mjs</code>. Fehler erscheinen zusätzlich in der Browserkonsole.</p>
+<div id="summary">Tests laufen …</div>
+<ol id="list"></ol>
+<script type="module">
+  import { runAll } from './tests.js';
+  const results = runAll();
+  const list = document.getElementById('list');
+  let failed = 0;
+  for (const r of results) {
+    if (!r.ok) failed++;
+    const li = document.createElement('li');
+    li.className = r.ok ? 'pass' : 'fail';
+    const tag = document.createElement('div');
+    tag.className = 'tag';
+    tag.textContent = r.ok ? 'PASS' : 'FAIL';
+    const name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = r.name;
+    const detail = document.createElement('div');
+    detail.className = 'detail';
+    detail.textContent = r.detail;
+    li.append(tag, name, detail);
+    list.appendChild(li);
+    if (!r.ok) console.error(`${r.name}: ${r.detail}`);
+  }
+  document.getElementById('summary').textContent =
+    `${results.length - failed}/${results.length} Modelltests bestanden`;
+  window.__testResults = results;
+</script>
+</body>
+</html>
